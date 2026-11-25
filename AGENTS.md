@@ -1,4 +1,4 @@
-# AGENT.md — Alant Health Website Guidelines
+# AGENTS.md — Alant Health Website Guidelines
 
 > This file documents the structure, conventions, and rules for the **Alant Health** website.
 > It should be consulted by any AI agent or contributor before making edits.
@@ -36,7 +36,7 @@ covering neurotechnology, medtech, and healthcare innovation.
 │   ├── footer.html        # Site footer
 │   ├── scripts.html       # JS includes
 │   ├── read_time.html     # Reading time calculation
-│   └── google-analytics.html
+│   └── cookie-consent.html # Cookie banner; loads GA4 only after consent
 ├── _posts/                # All posts (HTML files, date-prefixed)
 ├── _sass/
 │   └── styles.scss        # Custom styles
@@ -50,7 +50,7 @@ covering neurotechnology, medtech, and healthcare innovation.
 ├── contact.html           # Contact page
 ├── privacy-policy.html    # Privacy policy
 ├── llms.txt               # LLM-friendly site summary (llmstxt.org spec)
-├── AGENT.md               # This file — agent/contributor guidelines
+├── AGENTS.md              # This file — agent/contributor guidelines
 ├── CNAME                  # Custom domain: www.alant.health
 ├── Gemfile                # Ruby dependencies
 └── posts/                 # Pagination output directory
@@ -238,7 +238,7 @@ to `/img/posts/` rather than hotlinking to external URLs.
 - Hosted on **GitHub Pages**
 - Custom domain: `www.alant.health` (configured via `CNAME`)
 - Push to `main` branch triggers automatic deployment
-- Google Analytics: `UA-116925250-1` (legacy Universal Analytics; migrate to GA4 when available)
+- Google Analytics 4: the measurement ID is `google_analytics4` in `_config.yml`; `_includes/cookie-consent.html` loads it only after the visitor accepts cookies
 
 ---
 
