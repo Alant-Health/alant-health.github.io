@@ -4,13 +4,24 @@
 # Usage:
 #   curl -sSL https://www.alant.health/rni-stack/install.sh | RNI_LICENSE_KEY=<key> bash
 #
-# Your Alant license key is the only credential you need: the installer reads
-# the package-index token from the license, installs rni-stack, and writes the
-# key to ~/.alant.license so every Alant application on this machine is
-# licensed.  On a machine that already holds the key (in ~/.alant.license, or
+# Your rni-stack license key is the only credential you need: the installer
+# reads the package-index token from the license, installs rni-stack, and
+# writes the key to ~/.alant.license, where rni-stack reads it.  On a
+# machine that already holds the key (in ~/.alant.license, or
 # ~/.rni-stack.license from RNI Stack 1.7), RNI_LICENSE_KEY may be left out.
 # Stdin is occupied by the script itself when piped, so interactive prompts
 # are not possible.
+#
+# `rni update` runs this installer too, and passes what it was asked for:
+#   RNI_VERSION       an exact release to install instead of the newest
+#   RNI_PRERELEASE    set to allow pre-releases
+#   RNI_REINSTALL     set to reinstall every package
+#   RNI_DEPLOY_TOKEN  the package-index token it already holds, used only
+#                     when the license server gives none
+# A released rni-stack keeps passing these to whichever installer is
+# published, so none of them is ever renamed or removed.  It also runs a
+# download only when it begins with this file's first two lines, so they
+# stay as they are.
 set -euo pipefail
 
 FURY_HOST="rni.fury.site"
@@ -34,9 +45,10 @@ case "$OS" in
         ;;
 esac
 
-# A developer's editable install is updated with git; installing the release
-# over it would silently replace the tool built from their working copy.  The
-# tool receipt names the editable source path when there is one.
+# A developer's editable install is updated with git and `make install`;
+# installing the release over it would silently replace the tool built from
+# their working copy.  The tool receipt names the editable source path when
+# there is one.
 if command -v uv >/dev/null 2>&1; then
     receipt="$(uv tool dir 2>/dev/null || true)/rni-stack/uv-receipt.toml"
     editable=""
@@ -45,9 +57,9 @@ if command -v uv >/dev/null 2>&1; then
     fi
     if [ -n "$editable" ]; then
         echo "error: rni-stack is an editable install from ${editable}." >&2
-        echo "       Update it with \`git pull\` there; this installer would replace it" >&2
-        echo "       with the released package.  To switch to the release on purpose," >&2
-        echo "       run \`uv tool uninstall rni-stack\` first." >&2
+        echo "       Update it there with \`git pull\`, then \`make install\`; this" >&2
+        echo "       installer would replace it with the released package.  To switch" >&2
+        echo "       to the release on purpose, run \`uv tool uninstall rni-stack\` first." >&2
         exit 1
     fi
 fi
@@ -86,7 +98,17 @@ response="$(curl -sS --fail \
     -H "Accept: application/vnd.api+json" \
     -H "Authorization: License ${LICENSE_KEY}" \
     "https://api.keygen.sh/v1/accounts/${KEYGEN_ACCOUNT}/licenses/${LICENSE_KEY}")" || status=$?
-if [ "$status" -eq 22 ]; then
+# Whether the license server answered for this key.  When it did not, the
+# install still goes ahead on the token `rni update` passed (the one the
+# installed rni-stack holds), so an expired license can take a fixed build.
+# The key the server did not confirm is then not saved.
+LICENSE_CONFIRMED=1
+if [ "$status" -ne 0 ] && [ -n "${RNI_DEPLOY_TOKEN:-}" ]; then
+    echo "==> The license server did not confirm the key (curl exit ${status});"
+    echo "    continuing with the package-index token this machine holds."
+    LICENSE_CONFIRMED=0
+    response=""
+elif [ "$status" -eq 22 ]; then
     # curl's exit code for an HTTP error: the server answered and refused.
     echo "error: the license server rejected this key." >&2
     echo "       The installer needs your Alant license key (the KEY= value in" >&2
@@ -145,6 +167,9 @@ meta = meta if isinstance(meta, dict) else {}
 token = meta.get("rniDeployToken") or meta.get("deployToken") or ""
 print(token if isinstance(token, str) else "")
 ' <<<"$response")"
+# A license that names no token, or a key the server did not confirm,
+# installs on the token passed in the environment.
+DEPLOY_TOKEN="${DEPLOY_TOKEN:-${RNI_DEPLOY_TOKEN:-}}"
 if [ -z "$DEPLOY_TOKEN" ]; then
     echo "error: this license carries no package-index token (rniDeployToken). Contact your administrator." >&2
     exit 1
@@ -175,11 +200,24 @@ case "${uv_major}.${uv_minor}" in
         fi
         ;;
 esac
+# What `rni update` asks for.  One uv command serves the first install and
+# every kind of update, so each of them names every source and exemption.
+if [ -n "${RNI_PRERELEASE:-}" ]; then
+    PRERELEASE_FLAG="--prerelease=allow"
+fi
+REINSTALL_FLAG=""
+if [ -n "${RNI_REINSTALL:-}" ]; then
+    REINSTALL_FLAG="--reinstall"
+fi
+SPEC="rni-stack"
+if [ -n "${RNI_VERSION:-}" ]; then
+    SPEC="rni-stack==${RNI_VERSION}"
+fi
 # A 3-day "soak" guards against a just-published *public* dependency that turns
 # out broken — but the private packages (rni-stack, itxpy, alant-auth,
 # rni-templates) are ours and don't need it, so they are exempted
 # (`PACKAGE=false`) to install/upgrade to the latest immediately.
-uv tool install --upgrade rni-stack \
+uv tool install --upgrade "$SPEC" \
     --exclude-newer P3D \
     --exclude-newer-package rni-stack=false \
     --exclude-newer-package itxpy=false \
@@ -187,19 +225,26 @@ uv tool install --upgrade rni-stack \
     --exclude-newer-package rni-templates=false \
     --index "$FURY_INDEX" \
     ${PRERELEASE_FLAG:+"$PRERELEASE_FLAG"} \
+    ${REINSTALL_FLAG:+"$REINSTALL_FLAG"} \
     --find-links "$FIND_LINKS"
 
 # --------------------------------------------------------------------------- #
 # License
 # --------------------------------------------------------------------------- #
 
-echo "==> Saving your license key to ${LICENSE_FILE}..."
-# Written to a private temporary file (mktemp creates it 0600) and renamed into
-# place, so a symlink at the license path is replaced, never written through,
-# and no reader sees a half-written file -- as alant-auth's save_license does.
-license_tmp="$(mktemp "${LICENSE_FILE}.XXXXXX")"
-printf 'KEY=%s\n' "$LICENSE_KEY" > "$license_tmp"
-mv -f "$license_tmp" "$LICENSE_FILE"
+if [ "$LICENSE_CONFIRMED" -eq 1 ]; then
+    echo "==> Saving your license key to ${LICENSE_FILE}..."
+    # Written to a private temporary file (mktemp creates it 0600) and renamed
+    # into place, so a symlink at the license path is replaced, never written
+    # through, and no reader sees a half-written file -- as alant-auth's
+    # save_license does.
+    license_tmp="$(mktemp "${LICENSE_FILE}.XXXXXX")"
+    printf 'KEY=%s\n' "$LICENSE_KEY" > "$license_tmp"
+    mv -f "$license_tmp" "$LICENSE_FILE"
+else
+    echo "==> Not saving the license key: the license server did not confirm it."
+    echo "    ${LICENSE_FILE} is left as it is."
+fi
 
 # --------------------------------------------------------------------------- #
 # Post-install

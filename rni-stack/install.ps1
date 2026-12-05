@@ -10,6 +10,17 @@
 # ~\.rni-stack.license from RNI Stack 1.7), RNI_LICENSE_KEY may be left out.
 # Stdin is occupied by the script itself when piped via iex, so interactive
 # prompts are not possible.
+#
+# `rni update` runs this installer too, and passes what it was asked for:
+#   RNI_VERSION       an exact release to install instead of the newest
+#   RNI_PRERELEASE    set to allow pre-releases
+#   RNI_REINSTALL     set to reinstall every package
+#   RNI_DEPLOY_TOKEN  the package-index token it already holds, used only
+#                     when the license server gives none
+# A released rni-stack keeps passing these to whichever installer is
+# published, so none of them is ever renamed or removed.  It also runs a
+# download only when it begins with this file's first line, so that line
+# stays as it is.
 $ErrorActionPreference = 'Stop'
 
 $FuryHost = 'rni.fury.site'
@@ -20,15 +31,28 @@ $LicenseFile = Join-Path $env:USERPROFILE '.alant.license'
 # Where RNI Stack 1.7 and earlier saved the same key.
 $LegacyLicenseFile = Join-Path $env:USERPROFILE '.rni-stack.license'
 
+# Run uv with its stderr discarded and return what it prints; its exit code
+# is in $LASTEXITCODE.  Windows PowerShell 5.1 turns each line a native
+# command writes to a redirected stderr into an error, and under
+# $ErrorActionPreference = 'Stop' the first one ends this script: uv writes
+# its warnings there, and `uv python find` its "not found".  The preference
+# is relaxed for this call alone (a function's assignment stays in its own
+# scope).
+function Invoke-UvQuietly {
+    $ErrorActionPreference = 'Continue'
+    & uv @args 2>$null
+}
+
 # --------------------------------------------------------------------------- #
 # Guards
 # --------------------------------------------------------------------------- #
 
-# A developer's editable install is updated with git; installing the release
-# over it would silently replace the tool built from their working copy.  The
-# tool receipt names the editable source path when there is one.
+# A developer's editable install is updated with git and `make install`;
+# installing the release over it would silently replace the tool built from
+# their working copy.  The tool receipt names the editable source path when
+# there is one.
 if (Get-Command uv -ErrorAction SilentlyContinue) {
-    $toolDir = uv tool dir 2>$null | Select-Object -First 1
+    $toolDir = Invoke-UvQuietly tool dir | Select-Object -First 1
     $receipt = if ($toolDir) { Join-Path $toolDir 'rni-stack\uv-receipt.toml' }
     if ($receipt -and (Test-Path -LiteralPath $receipt -PathType Leaf)) {
         foreach ($line in Get-Content -LiteralPath $receipt) {
@@ -36,9 +60,9 @@ if (Get-Command uv -ErrorAction SilentlyContinue) {
                 # A basic TOML string doubles each backslash of a Windows path.
                 $editable = $Matches[1] -replace '\\\\', '\'
                 Write-Error ("error: rni-stack is an editable install from $editable.`n" +
-                    'Update it with `git pull` there; this installer would replace it with the ' +
-                    'released package. To switch to the release on purpose, run ' +
-                    '`uv tool uninstall rni-stack` first.')
+                    'Update it there with `git pull`, then `make install`; this installer would ' +
+                    'replace it with the released package. To switch to the release on purpose, ' +
+                    'run `uv tool uninstall rni-stack` first.')
                 exit 1
             }
         }
@@ -77,6 +101,12 @@ if (-not $LicenseKey) {
 }
 
 Write-Host '==> Reading the package-index token from your license...'
+# Whether the license server answered for this key.  When it did not, the
+# install still goes ahead on the token `rni update` passed (the one the
+# installed rni-stack holds), so an expired license can take a fixed build.
+# The key the server did not confirm is then not saved.
+$LicenseConfirmed = $true
+$resp = $null
 try {
     $resp = Invoke-RestMethod -Method Get `
         -Uri "https://api.keygen.sh/v1/accounts/$KeygenAccount/licenses/$LicenseKey" `
@@ -85,20 +115,28 @@ try {
             Authorization = "License $LicenseKey"
         }
 } catch {
-    # A response means the server answered and refused; none means it was
-    # never reached.
-    if ($_.Exception.Response) {
-        Write-Error ('error: the license server rejected this key.' + "`n" +
-            'The installer needs your Alant license key (the KEY= value in ~\.alant.license, ' +
-            'or ~\.rni-stack.license from RNI Stack 1.7), not the package-index token.')
-    } else {
-        Write-Error "error: could not reach the license server: $($_.Exception.Message)"
+    if (-not $env:RNI_DEPLOY_TOKEN) {
+        # A response means the server answered and refused; none means it
+        # was never reached.
+        if ($_.Exception.Response) {
+            Write-Error ('error: the license server rejected this key.' + "`n" +
+                'The installer needs your Alant license key (the KEY= value in ~\.alant.license, ' +
+                'or ~\.rni-stack.license from RNI Stack 1.7), not the package-index token.')
+        } else {
+            Write-Error "error: could not reach the license server: $($_.Exception.Message)"
+        }
+        exit 1
     }
-    exit 1
+    Write-Host '==> The license server did not confirm the key;'
+    Write-Host '    continuing with the package-index token this machine holds.'
+    $LicenseConfirmed = $false
+    $resp = $null
 }
-# The rni index token, else the family one.
-$meta = $resp.data.attributes.metadata
+# The rni index token, else the family one.  A license that names neither, or
+# a key the server did not confirm, installs on the token passed in.
+$meta = if ($resp) { $resp.data.attributes.metadata } else { $null }
 $DeployToken = if ($meta.rniDeployToken) { $meta.rniDeployToken } else { $meta.deployToken }
+if (-not $DeployToken) { $DeployToken = $env:RNI_DEPLOY_TOKEN }
 if (-not $DeployToken) {
     Write-Error 'error: this license carries no package-index token (rniDeployToken). Contact your administrator.'
     exit 1
@@ -151,7 +189,7 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 # A native command's failure is not a PowerShell error, even under
 # $ErrorActionPreference = 'Stop', so every uv step that must succeed checks
 # its own exit code before the next one runs.
-$uvPythonFind = uv python find 3.14 2>&1
+$null = Invoke-UvQuietly python find 3.14
 if ($LASTEXITCODE -ne 0) {
     Write-Host '==> Installing Python 3.14...'
     uv python install 3.14
@@ -172,12 +210,19 @@ Write-Host '==> Installing / upgrading rni-stack...'
 # admits every other package's dev builds (httpx 1.0.dev6) and is saved with
 # the tool.  A version that cannot be read counts as old: allow always resolves.
 $PrereleaseArgs = @()
-$uvVersionLine = uv --version 2>$null | Select-Object -First 1
+$uvVersionLine = Invoke-UvQuietly --version | Select-Object -First 1
 if (-not ("$uvVersionLine" -match '^uv (\d+)\.(\d+)') -or
     ([int]$Matches[1] -eq 0 -and [int]$Matches[2] -lt 12)) {
     $PrereleaseArgs = @('--prerelease=allow')
 }
-uv tool install --upgrade rni-stack `
+# What `rni update` asks for.  One uv command serves the first install and
+# every kind of update, so each of them names every source and exemption.
+if ($env:RNI_PRERELEASE) { $PrereleaseArgs = @('--prerelease=allow') }
+$ReinstallArgs = @()
+if ($env:RNI_REINSTALL) { $ReinstallArgs = @('--reinstall') }
+$Spec = 'rni-stack'
+if ($env:RNI_VERSION) { $Spec = "rni-stack==$($env:RNI_VERSION)" }
+uv tool install --upgrade $Spec `
     --exclude-newer P3D `
     --exclude-newer-package rni-stack=false `
     --exclude-newer-package itxpy=false `
@@ -185,6 +230,7 @@ uv tool install --upgrade rni-stack `
     --exclude-newer-package rni-templates=false `
     --index $FuryIndex `
     @PrereleaseArgs `
+    @ReinstallArgs `
     "--find-links=$FindLinks"
 if ($LASTEXITCODE -ne 0) {
     Write-Error ("error: rni-stack could not be installed (uv exit $LASTEXITCODE); " +
@@ -196,13 +242,18 @@ if ($LASTEXITCODE -ne 0) {
 # License
 # --------------------------------------------------------------------------- #
 
-Write-Host "==> Saving your license key to $LicenseFile..."
-# Written beside the target and moved into place, so a link at the license
-# path is replaced, never written through, and no reader sees a half-written
-# file -- as alant-auth's save_license does.
-$LicenseTmp = "$LicenseFile.$PID.tmp"
-[IO.File]::WriteAllText($LicenseTmp, "KEY=$LicenseKey`n")
-Move-Item -LiteralPath $LicenseTmp -Destination $LicenseFile -Force
+if ($LicenseConfirmed) {
+    Write-Host "==> Saving your license key to $LicenseFile..."
+    # Written beside the target and moved into place, so a link at the
+    # license path is replaced, never written through, and no reader sees a
+    # half-written file -- as alant-auth's save_license does.
+    $LicenseTmp = "$LicenseFile.$PID.tmp"
+    [IO.File]::WriteAllText($LicenseTmp, "KEY=$LicenseKey`n")
+    Move-Item -LiteralPath $LicenseTmp -Destination $LicenseFile -Force
+} else {
+    Write-Host '==> Not saving the license key: the license server did not confirm it.'
+    Write-Host "    $LicenseFile is left as it is."
+}
 
 # --------------------------------------------------------------------------- #
 # Post-install
@@ -212,8 +263,13 @@ Write-Host ''
 Write-Host 'rni-stack installed. Next steps:'
 Write-Host ''
 Write-Host '  1. Check your license:'
-Write-Host '       rni license verify'
+Write-Host '       rni.exe license verify'
 Write-Host ''
-Write-Host '  2. Add shell completion to your PowerShell profile:'
-Write-Host '       rni generate-shell-completion powershell | Out-String | Invoke-Expression'
+# PowerShell resolves an alias before an executable, and it ships `rni` as an
+# alias of Rename-Item: a bare `rni license verify` renames, or fails to.
+Write-Host '  In PowerShell, type rni.exe: PowerShell reads a plain "rni" as its own'
+Write-Host '  Rename-Item alias. Command Prompt runs the plain name as it is.'
 Write-Host ''
+# No shell-completion step: `rni generate-shell-completion` covers bash, zsh
+# and fish only (Click has no PowerShell completer), so the line that used
+# to be printed here failed for every Windows user.
