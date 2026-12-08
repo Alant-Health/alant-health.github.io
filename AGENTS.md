@@ -21,46 +21,9 @@ covering neurotechnology, medtech, and healthcare innovation.
 
 ---
 
-## 2. Directory Structure
+## 2. Post Conventions
 
-```
-├── _config.yml            # Jekyll configuration
-├── _layouts/
-│   ├── default.html       # Base layout (head, navbar, footer, scripts)
-│   ├── home.html          # Homepage (hero + professional bio + paginated posts)
-│   ├── page.html          # Static pages (About, Contact, Privacy)
-│   └── post.html          # Individual post/article layout
-├── _includes/
-│   ├── head.html          # <head> meta, CSS
-│   ├── navbar.html        # Site navigation
-│   ├── footer.html        # Site footer
-│   ├── scripts.html       # JS includes
-│   ├── read_time.html     # Reading time calculation
-│   └── cookie-consent.html # Cookie banner; loads GA4 only after consent
-├── _posts/                # All posts (HTML files, date-prefixed)
-├── _sass/
-│   └── styles.scss        # Custom styles
-├── assets/
-│   └── main.scss          # Sass entry point
-├── img/
-│   ├── bg-alanthealth.jpg # Default background image
-│   └── posts/             # Post-specific images
-├── index.html             # Homepage content
-├── about.html             # About page
-├── contact.html           # Contact page
-├── privacy-policy.html    # Privacy policy
-├── llms.txt               # LLM-friendly site summary (llmstxt.org spec)
-├── AGENTS.md              # This file — agent/contributor guidelines
-├── CNAME                  # Custom domain: www.alant.health
-├── Gemfile                # Ruby dependencies
-└── posts/                 # Pagination output directory
-```
-
----
-
-## 3. Post Conventions
-
-### 3.1 File Naming
+### 2.1 File Naming
 
 Posts **must** follow Jekyll's required naming convention:
 
@@ -78,7 +41,7 @@ Examples:
 - `2025-03-21-clee-venture-kick.html`
 - `2008-11-20-renishaw-acquisition-i.html`
 
-### 3.2 Front Matter
+### 2.2 Front Matter
 
 Every post requires this YAML front matter:
 
@@ -104,7 +67,7 @@ background: '/img/bg-alanthealth.jpg'
 **Do not use**: `tags`, `categories`, `permalink`, or other front matter fields —
 they are not part of the site's design.
 
-### 3.3 Post Content Structure
+### 2.3 Post Content Structure
 
 Posts are **plain HTML** (not Markdown). The typical structure is:
 
@@ -142,7 +105,7 @@ Posts are **plain HTML** (not Markdown). The typical structure is:
 <p><strong>Source:</strong> <a href="https://example.com/article">Source Name</a></p>
 ```
 
-### 3.4 Post Types
+### 2.4 Post Types
 
 | Type                  | Description                                         |
 |-----------------------|-----------------------------------------------------|
@@ -152,20 +115,20 @@ Posts are **plain HTML** (not Markdown). The typical structure is:
 
 ---
 
-## 4. Image Guidelines
+## 3. Image Guidelines
 
-### 4.1 Storage
+### 3.1 Storage
 
 - **Post images**: `/img/posts/` — all post-specific images go here
 - **Site backgrounds**: `/img/` — site-wide background images
 
-### 4.2 Naming
+### 3.2 Naming
 
 - Lowercase, hyphen-separated, descriptive
 - Examples: `cleemedical-tech-eu.png`, `rhovica-founders.jpg`, `neuromate-peru-team.png`
 - Accepted formats: `.jpg`, `.png`, `.webp`
 
-### 4.3 Referencing
+### 3.3 Referencing
 
 Always use **absolute paths from site root**:
 
@@ -173,7 +136,7 @@ Always use **absolute paths from site root**:
 <img src="/img/posts/image-name.png" alt="Descriptive alt text">
 ```
 
-### 4.4 Image Markup
+### 3.4 Image Markup
 
 Preferred pattern using `<figure>`:
 
@@ -193,14 +156,14 @@ Alternative with Bootstrap classes:
 </div>
 ```
 
-### 4.5 Downloading External Images
+### 3.5 Downloading External Images
 
 When creating a post from an external article, **always download images locally**
 to `/img/posts/` rather than hotlinking to external URLs.
 
 ---
 
-## 5. HTML & Formatting Conventions
+## 4. HTML & Formatting Conventions
 
 | Element        | Convention                                          |
 |----------------|-----------------------------------------------------|
@@ -215,25 +178,7 @@ to `/img/posts/` rather than hotlinking to external URLs.
 
 ---
 
-## 6. Pagination
-
-- Posts are paginated at **5 per page** on the homepage
-- Pagination output goes to `/posts/page:num/`
-- Configured via `jekyll-paginate` plugin
-
----
-
-## 7. Plugins
-
-| Plugin             | Purpose                    |
-|--------------------|----------------------------|
-| `jekyll-feed`      | RSS/Atom feed generation   |
-| `jekyll-paginate`  | Homepage post pagination   |
-| `jekyll-sitemap`   | Sitemap generation         |
-
----
-
-## 8. Deployment
+## 5. Deployment
 
 - Hosted on **GitHub Pages**
 - Custom domain: `www.alant.health` (configured via `CNAME`)
@@ -242,7 +187,7 @@ to `/img/posts/` rather than hotlinking to external URLs.
 
 ---
 
-## 9. Checklist for Adding a New Post
+## 6. Checklist for Adding a New Post
 
 1. **Create the file** in `_posts/` with correct naming: `YYYY-MM-DD-slug.html`
 2. **Add front matter** with `layout: post`, `title`, `date`, and `background`
@@ -255,7 +200,7 @@ to `/img/posts/` rather than hotlinking to external URLs.
 
 ---
 
-## 10. llms.txt Maintenance
+## 7. llms.txt Maintenance
 
 The site includes a `/llms.txt` file following the [llmstxt.org](https://llmstxt.org/) specification.
 This file helps AI models understand the site's content at inference time.
