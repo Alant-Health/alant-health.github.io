@@ -23,6 +23,14 @@
 # stays as it is.
 $ErrorActionPreference = 'Stop'
 
+# The two secrets a caller may pass, taken out of the environment before
+# anything is started: every program run from here on, the uv bootstrap from
+# astral.sh included, would inherit them.  Nor do they go on a command line,
+# which other users of the machine can read in the process list.
+$LicenseKey = $env:RNI_LICENSE_KEY
+$PassedToken = $env:RNI_DEPLOY_TOKEN
+Remove-Item Env:RNI_LICENSE_KEY, Env:RNI_DEPLOY_TOKEN -ErrorAction SilentlyContinue
+
 $FuryHost = 'rni.fury.site'
 $FindLinks = 'https://github.com/SimpleITK/SimpleITK/releases/tag/latest'
 # Alant Health's license account (a public identifier, not a secret).
@@ -82,7 +90,6 @@ function Get-SavedLicenseKey([string]$Path) {
     return $null
 }
 
-$LicenseKey = $env:RNI_LICENSE_KEY
 # A licensed machine needs no key to upgrade: take the one it saved, or the
 # one an earlier RNI Stack saved in its own file.
 if (-not $LicenseKey) {
@@ -115,7 +122,7 @@ try {
             Authorization = "License $LicenseKey"
         }
 } catch {
-    if (-not $env:RNI_DEPLOY_TOKEN) {
+    if (-not $PassedToken) {
         # A response means the server answered and refused; none means it
         # was never reached.
         if ($_.Exception.Response) {
@@ -136,13 +143,13 @@ try {
 # a key the server did not confirm, installs on the token passed in.
 $meta = if ($resp) { $resp.data.attributes.metadata } else { $null }
 $DeployToken = if ($meta.rniDeployToken) { $meta.rniDeployToken } else { $meta.deployToken }
-if (-not $DeployToken) { $DeployToken = $env:RNI_DEPLOY_TOKEN }
+if (-not $DeployToken) { $DeployToken = $PassedToken }
 if (-not $DeployToken) {
     Write-Error 'error: this license carries no package-index token (rniDeployToken). Contact your administrator.'
     exit 1
 }
 
-$FuryIndex = "https://$DeployToken@$FuryHost/pypi/"
+$FuryIndex = "rni=https://$FuryHost/pypi/"
 
 # --------------------------------------------------------------------------- #
 # uv
@@ -222,20 +229,31 @@ $ReinstallArgs = @()
 if ($env:RNI_REINSTALL) { $ReinstallArgs = @('--reinstall') }
 $Spec = 'rni-stack'
 if ($env:RNI_VERSION) { $Spec = "rni-stack==$($env:RNI_VERSION)" }
-uv tool install --upgrade $Spec `
-    --exclude-newer P3D `
-    --exclude-newer-package rni-stack=false `
-    --exclude-newer-package itxpy=false `
-    --exclude-newer-package alant-auth=false `
-    --exclude-newer-package rni-templates=false `
-    --index $FuryIndex `
-    @PrereleaseArgs `
-    @ReinstallArgs `
-    "--find-links=$FindLinks"
-if ($LASTEXITCODE -ne 0) {
-    Write-Error ("error: rni-stack could not be installed (uv exit $LASTEXITCODE); " +
-        'your license key was not saved.')
-    exit 1
+# `--python` because uv picks any interpreter the package admits, a newer one
+# the binary dependencies have no wheels for included; having 3.14 installed
+# does not select it.  uv reads the token of the index named `rni` from
+# UV_INDEX_RNI_USERNAME, set for this one command: under `irm | iex` the
+# environment is the user's own session.
+try {
+    $env:UV_INDEX_RNI_USERNAME = $DeployToken
+    uv tool install --upgrade $Spec `
+        --python 3.14 `
+        --exclude-newer P3D `
+        --exclude-newer-package rni-stack=false `
+        --exclude-newer-package itxpy=false `
+        --exclude-newer-package alant-auth=false `
+        --exclude-newer-package rni-templates=false `
+        --index $FuryIndex `
+        @PrereleaseArgs `
+        @ReinstallArgs `
+        "--find-links=$FindLinks"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error ("error: rni-stack could not be installed (uv exit $LASTEXITCODE); " +
+            'your license key was not saved.')
+        exit 1
+    }
+} finally {
+    $env:UV_INDEX_RNI_USERNAME = $null
 }
 
 # --------------------------------------------------------------------------- #

@@ -24,6 +24,14 @@
 # stay as they are.
 set -euo pipefail
 
+# The two secrets a caller may pass, taken out of the environment before
+# anything is started: every program run from here on, the uv bootstrap from
+# astral.sh included, would inherit them.  Nor do they go on a command line,
+# which every user of the machine can read in the process list.
+LICENSE_KEY="${RNI_LICENSE_KEY:-}"
+PASSED_TOKEN="${RNI_DEPLOY_TOKEN:-}"
+unset RNI_LICENSE_KEY RNI_DEPLOY_TOKEN
+
 FURY_HOST="rni.fury.site"
 FIND_LINKS="https://github.com/SimpleITK/SimpleITK/releases/tag/latest"
 # Alant Health's license account (a public identifier, not a secret).
@@ -74,7 +82,6 @@ saved_license_key() {
     awk '/^KEY=/ { sub(/^KEY=/, ""); print; exit }' "$1" | tr -d "\"' \t\r"
 }
 
-LICENSE_KEY="${RNI_LICENSE_KEY:-}"
 # A licensed machine needs no key to upgrade: take the one it saved, or the
 # one an earlier RNI Stack saved in its own file.
 if [ -z "$LICENSE_KEY" ]; then
@@ -94,16 +101,17 @@ fi
 
 echo "==> Reading the package-index token from your license..."
 status=0
-response="$(curl -sS --fail \
-    -H "Accept: application/vnd.api+json" \
-    -H "Authorization: License ${LICENSE_KEY}" \
-    "https://api.keygen.sh/v1/accounts/${KEYGEN_ACCOUNT}/licenses/${LICENSE_KEY}")" || status=$?
+# The key is part of the address too, so curl reads both from stdin.
+response="$(printf 'url = "%s"\nheader = "Authorization: License %s"\n' \
+    "https://api.keygen.sh/v1/accounts/${KEYGEN_ACCOUNT}/licenses/${LICENSE_KEY}" \
+    "$LICENSE_KEY" |
+    curl -sS --fail -H "Accept: application/vnd.api+json" --config -)" || status=$?
 # Whether the license server answered for this key.  When it did not, the
 # install still goes ahead on the token `rni update` passed (the one the
 # installed rni-stack holds), so an expired license can take a fixed build.
 # The key the server did not confirm is then not saved.
 LICENSE_CONFIRMED=1
-if [ "$status" -ne 0 ] && [ -n "${RNI_DEPLOY_TOKEN:-}" ]; then
+if [ "$status" -ne 0 ] && [ -n "$PASSED_TOKEN" ]; then
     echo "==> The license server did not confirm the key (curl exit ${status});"
     echo "    continuing with the package-index token this machine holds."
     LICENSE_CONFIRMED=0
@@ -169,13 +177,13 @@ print(token if isinstance(token, str) else "")
 ' <<<"$response")"
 # A license that names no token, or a key the server did not confirm,
 # installs on the token passed in the environment.
-DEPLOY_TOKEN="${DEPLOY_TOKEN:-${RNI_DEPLOY_TOKEN:-}}"
+DEPLOY_TOKEN="${DEPLOY_TOKEN:-$PASSED_TOKEN}"
 if [ -z "$DEPLOY_TOKEN" ]; then
     echo "error: this license carries no package-index token (rniDeployToken). Contact your administrator." >&2
     exit 1
 fi
 
-FURY_INDEX="https://${DEPLOY_TOKEN}@${FURY_HOST}/pypi/"
+FURY_INDEX="rni=https://${FURY_HOST}/pypi/"
 
 # --------------------------------------------------------------------------- #
 # rni-stack
@@ -217,7 +225,12 @@ fi
 # out broken — but the private packages (rni-stack, itxpy, alant-auth,
 # rni-templates) are ours and don't need it, so they are exempted
 # (`PACKAGE=false`) to install/upgrade to the latest immediately.
-uv tool install --upgrade "$SPEC" \
+# `--python` because uv picks any interpreter the package admits, a newer one
+# the binary dependencies have no wheels for included; having 3.14 installed
+# does not select it.  uv reads the token of the index named `rni` from
+# UV_INDEX_RNI_USERNAME.
+UV_INDEX_RNI_USERNAME="$DEPLOY_TOKEN" uv tool install --upgrade "$SPEC" \
+    --python 3.14 \
     --exclude-newer P3D \
     --exclude-newer-package rni-stack=false \
     --exclude-newer-package itxpy=false \
