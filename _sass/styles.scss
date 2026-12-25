@@ -245,14 +245,14 @@ hr.small {
   margin: 0.55rem 0 0;
   font-family: $headings-font-family; // Open Sans
   font-size: 0.78rem;
-  color: #8a929b;
+  color: #6c757d;
 }
 
 // Muted attribution/source note trailing an exp-desc (e.g. dictionary citations)
 .exp-source {
   font-family: $headings-font-family; // Open Sans
   font-size: 0.8rem;
-  color: #8a929b;
+  color: #6c757d;
 }
 
 .exp-group + .exp-group {
@@ -328,7 +328,7 @@ hr.small {
   font-size: 0.72rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #8a929b;
+  color: #6c757d;
 
   em {
     font-style: italic;
