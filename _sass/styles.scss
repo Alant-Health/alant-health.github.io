@@ -22,6 +22,84 @@ header.masthead {
   }
 }
 
+// Logo in the menu bar: dark letters on the white bar, light ones while the bar
+// is transparent over the header photo. The bar keeps the theme's 67px, which
+// its slide-in effect counts on.
+#mainNav {
+  .navbar-brand {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .brand-logo {
+    display: block;
+    width: 150px;
+    height: 55px;
+  }
+
+  .brand-logo--on-dark {
+    display: none;
+  }
+
+  @media only screen and (min-width: 992px) {
+    padding-top: 5px;
+    padding-bottom: 6px;
+
+    .brand-logo--on-dark {
+      display: block;
+    }
+
+    .brand-logo--colour {
+      display: none;
+    }
+
+    &.is-fixed {
+      .brand-logo--on-dark {
+        display: none;
+      }
+
+      .brand-logo--colour {
+        display: block;
+      }
+    }
+  }
+}
+
+// Logo with tagline, in place of the heading on pages named after the company
+header.masthead .masthead-logo {
+  margin: 0;
+  line-height: 1;
+
+  img {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+  }
+
+  @media only screen and (max-width: 767px) {
+    img {
+      max-width: 280px;
+    }
+  }
+}
+
+// Page content never runs wider than its column: large photos, embedded
+// LinkedIn posts and long web addresses used to overflow on phones
+header.masthead + .container {
+  img,
+  iframe {
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
+  }
+
+  a {
+    overflow-wrap: anywhere;
+  }
+}
+
 // Homepage intro — centered brand statement
 .intro-statement {
   max-width: 760px;

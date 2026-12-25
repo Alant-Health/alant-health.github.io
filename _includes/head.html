@@ -45,8 +45,10 @@
 
   <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.3/css/all.css" crossorigin="anonymous">
 
-  <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" type="image/x-icon">
+  <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="any">
+  <link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
   <link rel="shortcut icon" href="{{ '/favicon.ico' | relative_url }}" type="image/x-icon">
+  <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
 
   <link rel="stylesheet" href="{{"/assets/main.css" | relative_url }}">
   <link rel="canonical" href="{{ page_url }}">
@@ -59,6 +61,7 @@
     "@type": "ProfessionalService",
     "name": "Alant Health",
     "url": "{{ site.url }}",
+    "logo": "{{ '/img/logo/alant-icon-512.png' | absolute_url }}",
     "description": "{{ seo_desc | truncate: 250 | escape }}",
     "areaServed": "Worldwide",
     "knowsAbout": [
@@ -75,7 +78,7 @@
     "founder": {
       "@type": "Person",
       "name": "Dr. Abed Hammoud",
-      "jobTitle": "Founding Member & Managing Director",
+      "jobTitle": "Managing Director",
       "sameAs": [
         "https://www.linkedin.com/in/{{ site.linkedin_username }}"
       ]

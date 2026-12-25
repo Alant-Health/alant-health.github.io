@@ -1,8 +1,8 @@
 # Alant Health
 
-> Alant Health is a Switzerland-based strategic and operational advisory firm specializing in healthcare technology, founded by Abed Hammoud. The firm provides data-driven advisory services across medical technology, medical imaging, surgical navigation, neuromodulation, neurosurgical robotics, and epilepsy surgery. The name "Alant" derives from the Latin verb *alō*, meaning to foster, nourish, and develop.
+> Alant Health is a Switzerland-based strategic and operational advisory firm specializing in healthcare technology, co-founded by Abed Hammoud. The firm provides data-driven advisory services across medical technology, medical imaging, surgical navigation, neuromodulation, neurosurgical robotics, and epilepsy surgery. The name "Alant" derives from the Latin verb *alō*, meaning to foster, nourish, and develop.
 
-Alant Health's founder, Abed Hammoud, has over 30 years of experience in medtech leadership, including leading roles in the successful exits of four medtech companies. He is a senior IEEE member and a member of the Deep Brain Stimulation (DBS) Society.
+Alant Health's co-founder, Abed Hammoud, has over 30 years of experience in medtech leadership, including leading roles in the successful exits of four medtech companies. He is a senior IEEE member and a member of the Deep Brain Stimulation (DBS) Society.
 
 Key facts:
 
