@@ -2,7 +2,7 @@
 
 > Alant Health is a Switzerland-based strategic and operational advisory firm specializing in healthcare technology, founded by Abed Hammoud. The firm provides data-driven advisory services across medical technology, medical imaging, surgical navigation, neuromodulation, neurosurgical robotics, and epilepsy surgery. The name "Alant" derives from the Latin verb *alō*, meaning to foster, nourish, and develop.
 
-Alant Health's founder, Abed Hammoud, has over 30 years of experience in medtech leadership, including founding roles at four successfully exited companies. He is a senior IEEE member and a member of the Deep Brain Stimulation (DBS) Society.
+Alant Health's founder, Abed Hammoud, has over 30 years of experience in medtech leadership, including leading roles in the successful exits of four medtech companies. He is a senior IEEE member and a member of the Deep Brain Stimulation (DBS) Society.
 
 Key facts:
 
@@ -26,9 +26,9 @@ Key facts:
 
 ## Professional Track Record
 
-- **Surgical Navigation Technologies Inc.** — Founding member and senior engineer of the StealthStation™ image-guided surgical navigation platform; acquired by Sofamor-Danek/Medtronic (NYSE:MDT) in 1996
+- **Surgical Navigation Technologies Inc.** — Member of the founding team and senior engineer of the StealthStation™ image-guided surgical navigation platform; acquired by Sofamor-Danek/Medtronic (NYSE:MDT) in 1996
 - **IntellX LLC** — Founding member and senior engineer of cloud-based patient-specific brain segmentation and mapping technology; acquired by Medtronic in 1999
-- **Medtronic ACTIVA™** — Clinical solutions and business development for deep brain stimulation (DBS) neuromodulation therapy
+- **Medtronic ACTIVA™** — Senior Business Development & Therapy Solutions Manager, EMEA, for deep brain stimulation (DBS) neuromodulation therapy
 - **DIXI Medical SAS** — Senior VP of sales and marketing (Directeur Commercial), leading the global commercial organization of a neurosurgical implantable devices company for epilepsy surgery
 - **Schaerer Swiss surgical tables** — Interim managing director; managed acquisition by a private equity group in 2007
 - **Renishaw Mayfield SA** — Founding member and CEO of the NeuroMate® neurosurgical robot division; led the company's acquisition by Renishaw (LSE:RSW, FTSE 250) in 2008; served as CEO until 2018
@@ -37,7 +37,7 @@ Key facts:
 
 - **WVU School of Medicine, Rockefeller Neuroscience Institute (RNI)** (2026–present) — Adjunct Faculty, Neuroradiology. Research and development in neuroimaging and neuromodulation, building on Alant Health's strategic collaboration with RNI. Website: https://wvumedicine.org/RNI
 - **Clee Medical SA** (2024–present) — Founding member and Chief Technology Officer (CTO). Swiss company developing imaging and sensing technology for access, vision, and navigation within the brain. Website: https://www.cleemedical.com
-- **NxNeuro SAS** (2023–present) — Chief Commercial Officer (CCO). French company developing technology for the diagnosis and surgical treatment of drug-resistant epilepsy. Website: https://www.nxneuro.com
+- **NxNeuro SAS** (2023–present) — Founding member and Chief Commercial Officer (CCO). French company developing technology for the diagnosis and surgical treatment of drug-resistant epilepsy. Website: https://www.nxneuro.com
 
 ## Current Board Roles
 
@@ -46,7 +46,7 @@ Key facts:
 
 ## Past Board Roles
 
-- **G-Ray** (2017–2020) — Board member. Swiss company specializing in advanced x-ray imaging technologies for medical imaging, aerospace, and security
+- **G-Ray** (2017–2019) — Board member. Swiss company specializing in advanced x-ray imaging technologies for medical imaging, aerospace, and security
 - **Renishaw Ireland** (2011–2017) — Board member. Global high-precision metrology and healthcare technology group
 
 ## Pages
