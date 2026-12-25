@@ -4,11 +4,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <meta name="theme-color" content="#0056b3">
 
+  {%- comment -%}
+    seo_title and seo_description (optional, pages only) are what search results
+    and shared links show; the heading on the page stays its title.
+  {%- endcomment -%}
+  {%- assign seo_name = page.seo_title | default: page.title -%}
   {%- capture doc_title -%}
-    {% if page.title %}{{ page.title | escape }} - {{ site.title | escape }}{% else %}{{ site.title | escape }}{% endif %}
+    {% if seo_name %}{{ seo_name | escape }}{% if paginator.page > 1 %}, Page {{ paginator.page }}{% endif %} - {{ site.title | escape }}{% else %}{{ site.seo_title | default: site.title | escape }}{% endif %}
   {%- endcapture -%}
   {%- assign doc_title = doc_title | strip -%}
-  {%- assign seo_desc = page.excerpt | default: site.seo_description | default: site.description | strip_html | normalize_whitespace -%}
+  {%- assign seo_desc = page.seo_description | default: page.excerpt | default: site.seo_description | default: site.description | strip_html | normalize_whitespace -%}
+  {%- comment -%} A post may open with a byline or a caption: use its subtitle when that says more. {%- endcomment -%}
+  {%- assign seo_subtitle = page.subtitle | strip_html | normalize_whitespace -%}
+  {%- if seo_subtitle.size > seo_desc.size -%}{%- assign seo_desc = seo_subtitle -%}{%- endif -%}
+  {%- if paginator.page > 1 -%}{%- capture seo_desc -%}{{ seo_desc }} Page {{ paginator.page }} of {{ paginator.total_pages }}.{%- endcapture -%}{%- endif -%}
   {%- assign social_image = page.image | default: '/img/bg-alanthealth.jpg' | absolute_url -%}
   {%- assign page_url = page.url | replace:'index.html','' | absolute_url -%}
 

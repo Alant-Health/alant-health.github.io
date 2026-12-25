@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="{% if page.url contains '-fr.html' %}fr{% else %}en{% endif %}">
 
-<head>
-  {% include head.html %}
-</head>
+{% include head.html %}
 
 <body>
 

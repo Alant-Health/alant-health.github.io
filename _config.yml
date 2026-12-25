@@ -1,6 +1,8 @@
 title:              Alant Health
 email:              abed@alant.health
 description:        "Fostering Innovation<br>Nurturing Health"
+# Home page title in search results and shared links.
+seo_title:          "Alant Health - MedTech Advisory by Dr. Abed Hammoud"
 # Plain-text description used for SEO/social meta (no HTML). ~150 chars.
 seo_description:    "Alant Health is a data-driven MedTech advisory firm led by Dr. Abed Hammoud, advising on strategy, commercialization, and innovation across surgical navigation, medical imaging, neurosurgical robotics, neuromodulation, and epilepsy surgery."
 author:             Alant Health
