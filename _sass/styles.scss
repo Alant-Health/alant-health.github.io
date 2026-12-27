@@ -6,6 +6,12 @@
 // (moved out of the inline <style> block that previously lived in index.html)
 // ---------------------------------------------------------------------------
 
+// Every page keeps its scrollbar: Contact fits whole in a tall window, and
+// without one its photo, logo and menu sat a few pixels off the other pages'
+html {
+  overflow-y: scroll;
+}
+
 // Hero: tighter vertical rhythm + gradient overlay for reliable text contrast
 header.masthead {
   .overlay {
