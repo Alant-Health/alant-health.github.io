@@ -53,6 +53,12 @@ header.masthead {
       display: none;
     }
 
+    // Where the photo already carries the large logo, the small one waits for
+    // the white bar that slides in on scrolling back up
+    &.navbar--large-logo:not(.is-fixed) .navbar-brand {
+      visibility: hidden;
+    }
+
     &.is-fixed {
       .brand-logo--on-dark {
         display: none;
