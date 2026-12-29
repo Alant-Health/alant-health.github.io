@@ -20,59 +20,99 @@ header.masthead {
   }
 
   .page-heading {
-    padding: 150px 0 110px;
+    padding: 170px 0;
 
-    @media only screen and (min-width: 768px) {
-      padding: 170px 0;
+    // A phone held sideways: the whole logo stays on the first screen
+    @media only screen and (max-height: 450px) {
+      padding: 80px 0;
+    }
+  }
+
+  // A narrow screen crops the sides of the photo: this keeps the sunflower as
+  // far left of the logo as it is on a wide one
+  @media only screen and (max-width: 991px) {
+    &[style*="bg-alanthealth"] {
+      background-position: 31% center;
     }
   }
 }
 
-// Logo in the menu bar: dark letters on the white bar, light ones while the bar
-// is transparent over the header photo. The bar keeps the theme's 67px, which
-// its slide-in effect counts on.
+// Menu bar, the same on every screen: transparent over the header photo with
+// light letters in its logo, dark ones on the white bar. It keeps the theme's
+// 67px, which its slide-in effect counts on.
 #mainNav {
+  padding-top: 5px;
+  padding-bottom: 6px;
+
+  // Lines the menu up with the page content; Bootstrap drops it from this bar
+  > .container {
+    padding: 0 15px;
+  }
+
   .navbar-brand {
+    flex-shrink: 1;
+    min-width: 0;
     padding-top: 0;
     padding-bottom: 0;
   }
 
   .brand-logo {
-    display: block;
     width: 150px;
+    max-width: 100%;
     height: 55px;
+    object-fit: contain;
   }
 
   .brand-logo--on-dark {
+    display: block;
+  }
+
+  .brand-logo--colour {
     display: none;
   }
 
-  @media only screen and (min-width: 992px) {
-    padding-top: 5px;
-    padding-bottom: 6px;
+  // Where the photo carries the large logo, the small one shows only while that
+  // one is out of view (assets/scripts.js sets the class): never both at once
+  &.navbar--large-logo .navbar-brand {
+    transition: opacity 0.2s, visibility 0.2s;
+  }
 
+  &.navbar--large-logo:not(.is-past-logo) .navbar-brand {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  &.is-fixed {
     .brand-logo--on-dark {
-      display: block;
-    }
-
-    .brand-logo--colour {
       display: none;
     }
 
-    // Where the photo already carries the large logo, the small one waits for
-    // the white bar that slides in on scrolling back up
-    &.navbar--large-logo:not(.is-fixed) .navbar-brand {
-      visibility: hidden;
+    .brand-logo--colour {
+      display: block;
+    }
+  }
+
+  // On a phone the logo and the space around the links narrow, so that all four
+  // links stay in view beside it
+  @media only screen and (max-width: 575px) {
+    padding-right: 8px;
+
+    > .container {
+      padding: 0;
     }
 
-    &.is-fixed {
-      .brand-logo--on-dark {
-        display: none;
-      }
+    .navbar-brand {
+      margin-right: 0;
+      padding-right: 0;
+      padding-left: 0;
+    }
 
-      .brand-logo--colour {
-        display: block;
-      }
+    .brand-logo {
+      width: 90px;
+    }
+
+    .navbar-nav > li.nav-item > a {
+      padding: 13px 2vw;
     }
   }
 }
@@ -83,15 +123,8 @@ header.masthead .masthead-logo {
   line-height: 1;
 
   img {
-    width: 100%;
-    max-width: 440px;
+    width: clamp(200px, 72vw, 440px);
     height: auto;
-  }
-
-  @media only screen and (max-width: 767px) {
-    img {
-      max-width: 280px;
-    }
   }
 }
 
@@ -536,6 +569,6 @@ hr.small {
     font-weight: 600;
     font-size: 1.1rem;
     letter-spacing: 0.02em;
-    white-space: nowrap;
+    text-align: center;
   }
 }

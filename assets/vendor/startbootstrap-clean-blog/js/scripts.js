@@ -16,7 +16,8 @@
     });
 
     // Show the navbar when the page is scrolled up
-    var MQL = 992;
+    // Alant: was 992; 0 slides it in on phones and tablets too
+    var MQL = 0;
 
     //primary navigation slide-in effect
     if ($(window).width() > MQL) {

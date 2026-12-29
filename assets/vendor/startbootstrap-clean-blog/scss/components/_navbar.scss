@@ -1,4 +1,6 @@
 // Styling for the navbar
+// Alant: the two min-width queries were 992px; 0 gives phones and tablets the
+// same transparent bar and slide-in as a computer.
 #mainNav {
     position: absolute;
     border-bottom: 1px solid $gray-200;
@@ -29,7 +31,7 @@
         }
     }
 
-    @media only screen and (min-width: 992px) {
+    @media only screen and (min-width: 0) {
         border-bottom: 1px solid transparent;
         background: transparent;
 
@@ -58,7 +60,7 @@
         }
     }
 
-    @media only screen and (min-width: 992px) {
+    @media only screen and (min-width: 0) {
         -webkit-transition: background-color 0.2s;
         -moz-transition: background-color 0.2s;
         transition: background-color 0.2s;
