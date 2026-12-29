@@ -71,15 +71,10 @@ header.masthead {
     display: none;
   }
 
-  // Where the photo carries the large logo, the small one shows only while that
-  // one is out of view (assets/scripts.js sets the class): never both at once
+  // Where the photo carries the large logo, the small one never shows, on the
+  // white bar either: it came and went while scrolling
   &.navbar--large-logo .navbar-brand {
-    transition: opacity 0.2s, visibility 0.2s;
-  }
-
-  &.navbar--large-logo:not(.is-past-logo) .navbar-brand {
     visibility: hidden;
-    opacity: 0;
   }
 
   &.is-fixed {

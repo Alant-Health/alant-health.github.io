@@ -50,7 +50,8 @@
   <link rel="shortcut icon" href="{{ '/favicon.ico' | relative_url }}" type="image/x-icon">
   <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
 
-  <link rel="stylesheet" href="{{"/assets/main.css" | relative_url }}">
+  {%- comment -%} The build time in the address makes browsers fetch the new file after a push; scripts.html does the same. {%- endcomment %}
+  <link rel="stylesheet" href="{{"/assets/main.css" | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="canonical" href="{{ page_url }}">
   <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ "/feed.xml" | relative_url }}">
 
